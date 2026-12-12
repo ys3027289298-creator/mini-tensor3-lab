@@ -6,7 +6,12 @@ SAN := -fsanitize=address,undefined -fno-omit-frame-pointer
 else
 SAN :=
 endif
-CFLAGS := $(BASE) $(SAN)
+ifeq ($(MODE),opt)
+OPT ?= -O3 -march=native
+else
+OPT :=
+endif
+CFLAGS := $(BASE) $(SAN) $(OPT) -pthread
 LDFLAGS := $(SAN)
 SRCS := $(wildcard src/*.c)
 OBJS := $(SRCS:src/%.c=build/$(MODE)/%.o)
@@ -23,4 +28,5 @@ run: all
 clean:
 	rm -rf build
 -include $(wildcard build/*/*.d)
+.SECONDARY: $(OBJS)
 .PHONY: all run clean
