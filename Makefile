@@ -3,10 +3,15 @@ BASE ?= -D_POSIX_C_SOURCE=200809L -std=c11 -Wall -Wextra -Iinclude -g -MMD
 MODE ?= asan
 ifeq ($(MODE),asan)
 SAN := -fsanitize=address,undefined -fno-omit-frame-pointer
+OPT :=
+else ifeq ($(MODE),opt)
+SAN :=
+OPT := -O3 -march=native
 else
 SAN :=
+OPT :=
 endif
-CFLAGS := $(BASE) $(SAN)
+CFLAGS := $(BASE) $(SAN) $(OPT)
 LDFLAGS := $(SAN)
 SRCS := $(wildcard src/*.c)
 OBJS := $(SRCS:src/%.c=build/$(MODE)/%.o)
@@ -22,5 +27,7 @@ run: all
 	@for t in $(TESTS); do echo "== $$t"; ./$$t; echo "exit=$$?"; done
 clean:
 	rm -rf build
+# 这些 .o 是各测试目标显式链接的库对象，构建单个测试时不要被当作中间文件自动删除
+.SECONDARY: $(OBJS)
 -include $(wildcard build/*/*.d)
 .PHONY: all run clean
